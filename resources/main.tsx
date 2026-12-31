@@ -12,6 +12,7 @@ function App() {
   const [session, setSession] = useState<Session>();
   const [content, set] = useState<ReactNode>();
   const [error, fail] = useState("");
+  const [offline, setOffline] = useState(false);
   const [busy, pending] = useState(false);
   const [rev, reload] = useState(0);
   const [page, id] = hash.slice(1).split("/");
@@ -186,7 +187,7 @@ function App() {
       .catch((e) => {
         if (active) {
           if (e.message === "Registration is currently offline.") {
-            set(<><Hero/><div className="notice">{e.message}</div></>);
+            setOffline(true);
           } else fail(e.message);
         }
       });
@@ -194,6 +195,7 @@ function App() {
       active = false;
     };
   }, [hash, rev]);
+  if (offline) return <Preview />;
   return (
     <>
       <header>
@@ -273,6 +275,7 @@ function Preview() {
             Event listings, organizer access and bookings will be available when
             the booking service is connected.
           </p>
+          <div><button onClick={() => location.reload()}>Check again</button></div>
         </section>
       </main>
     </>
