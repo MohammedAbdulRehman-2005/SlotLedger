@@ -1,0 +1,25 @@
+{
+  "name": "slotledger",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "qrcode.react": "^4",
+    "lucide-react": "latest"
+  },
+  "devDependencies": {
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "typescript": "^6",
+    "vite": "^8",
+    "@tailwindcss/vite": "^4",
+    "tailwindcss": "^4",
+    "@playwright/test": "latest",
+    "prettier": "^3"
+  }
+}

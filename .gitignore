@@ -1,0 +1,16 @@
+.env*
+!.env.example
+.local/
+.vercel/
+vendor/
+node_modules/
+public/build/
+storage/
+bootstrap/cache/
+.phpunit*
+test-results/
+playwright-report/
+*.log
+*.pem
+*.key
+public/hot
