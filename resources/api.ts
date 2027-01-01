@@ -35,15 +35,23 @@ export async function api<T = unknown>(
   body?: unknown,
   method = body ? "POST" : "GET",
 ): Promise<T> {
-  const res = await fetch("/api/" + path, {
-    method,
-    body: body ? JSON.stringify(body) : undefined,
-    headers: {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-      "X-CSRF-TOKEN": token,
-    },
-  });
+  const send = () =>
+    fetch("/api/" + path, {
+      method,
+      body: body ? JSON.stringify(body) : undefined,
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "X-CSRF-TOKEN": token,
+      },
+    });
+  let res = await send();
+  // A sleeping service can return a gateway error during startup.
+  // A write may already have committed even when its response was lost.
+  if (method === "GET" && [502, 503, 504].includes(res.status)) {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    res = await send();
+  }
   const data = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok)
     throw Error(data?.message || "Request failed (" + res.status + ")");

@@ -4,7 +4,7 @@
 
 [Website](https://slotledger-psi.vercel.app) · [API health](https://slotledger-api.onrender.com/health) · [Database readiness](https://slotledger-api.onrender.com/ready)
 
-> **Hosted preview** — Registration is offline until the hosted MySQL database is connected. Payments use Razorpay Test Mode only.
+> **Hosted preview** — Registration is open. Free hosting can take a minute to wake up. Payments use Razorpay Test Mode only.
 
 ## What happens when two people want the last seat?
 
@@ -39,7 +39,7 @@ flowchart LR
     RP -->|Signed webhooks| API
 ```
 
-The diagram shows the intended deployment. The [Vercel build](scripts/vercel.mjs) forwards API requests through the frontend origin. The [Render container](Dockerfile.render) runs PHP 8.4 and Apache. The worker and scheduler run while the service is awake. Free-tier sleep can delay expiry sweeps and reconciliation.
+The diagram shows the hosted deployment. The [Vercel build](scripts/vercel.mjs) forwards API requests through the frontend origin. The [Render container](Dockerfile.render) runs PHP 8.4 and Apache. The worker and scheduler run while the service is awake. Free-tier sleep can delay expiry sweeps and reconciliation.
 
 ## Build the frontend
 
@@ -68,4 +68,4 @@ Keep API secrets on the server. For test checkout, configure a Razorpay test key
 
 The isolated local suite passed 13 tests with 109 assertions. The browser workflow covered organizer approval, event publication, booking, waiting-list promotion, ticket check-in and cancellation.
 
-In a local 100-client contention run with 20 places remaining, 20 requests received holds and 80 joined the waiting list. The run recorded no overselling or duplicate active bookings. These results describe the local MySQL stack. Hosted end-to-end verification is pending.
+In a local 100-client contention run with 20 places remaining, 20 requests received holds and 80 joined the waiting list. The run recorded no overselling or duplicate active bookings. These results describe the local MySQL stack. The hosted API passed registration, organizer approval, draft privacy, duplicate reservation and waiting-list promotion checks.
