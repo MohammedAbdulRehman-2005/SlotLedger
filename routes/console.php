@@ -13,34 +13,9 @@ use Illuminate\Support\Facades\Schedule;
 Artisan::command('ledger:admin {email}', function () {
     DB::transaction(function () {
         $user = User::whereEmail($this->argument('email'))->firstOrFail();
-        $user->organizer_requested_at = null;
         $user->role = 'admin';
         $user->save();
         Journal::record('admin.granted', $user->id);
-    });
-});
-Artisan::command('ledger:organizer {id}', function () {
-    $id = $this->argument('id');
-    if (! app()->environment('local', 'integration') || ! ctype_digit($id)) {
-        return 1;
-    }
-    $user = User::findOrFail($id);
-    if (! $this->confirm("Grant organizer access to {$user->email}?")) {
-        return 1;
-    }
-
-    return DB::transaction(function () use ($id, $user) {
-        $account = User::lockForUpdate()->findOrFail($id);
-        if ($account->email !== $user->email || $account->role !== 'attendee' || $account->suspended || ! $account->organizer_requested_at) {
-            $this->error('An active attendee with a pending request is required.');
-            return 1;
-        }
-        $account->role = 'organizer';
-        $account->organizer_requested_at = null;
-        $account->save();
-        Journal::record('organizer.granted', $account->id);
-        $this->info('Organizer access granted. Refresh SlotLedger to continue.');
-        return 0;
     });
 });
 Artisan::command('ledger:sweep', function () {

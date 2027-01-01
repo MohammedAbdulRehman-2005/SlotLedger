@@ -4,7 +4,6 @@ export type User = {
   email: string;
   role: "attendee" | "organizer" | "admin";
   suspended: boolean;
-  organizer_requested_at: string | null;
 };
 export type EventData = {
   id: number;

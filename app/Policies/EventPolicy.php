@@ -11,7 +11,7 @@ class EventPolicy
 {
     public function create(User $user): bool
     {
-        return ! $user->suspended && $user->role === 'organizer';
+        return ! $user->suspended;
     }
 
     public function manage(User $user, Event $event): bool

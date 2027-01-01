@@ -10,13 +10,13 @@
 
 SlotLedger locks the event’s inventory row before allocating a seat. The first successful reservation gets a temporary hold. If the next person opts into the waiting list, they keep their place in line. When a hold expires or a booking is cancelled, the next eligible person gets an offer.
 
-| Role | What you can do |
+| Activity | What you can do |
 | --- | --- |
 | Attendee | Search events, reserve a seat, join a waiting list, view a QR ticket and cancel before the cutoff. |
-| Organizer | Save drafts, publish events, set capacity and price, review attendance, export registrations and check in tickets. |
-| Administrator | Review organizer requests, manage account access and investigate payment or refund exceptions. |
+| Host (any active account) | Save drafts, publish events, set capacity and price, review attendance, export registrations and check in tickets. |
+| Administrator | Manage account access and investigate payment or refund exceptions. |
 
-To host, sign in and choose **Host an event → Request organizer access**. After approval, open **Organizer → Create event**. Enter times in UTC and choose the display timezone. A price of 0 is free. A price of 100 paise represents ₹1 in Test Mode.
+Sign in or register and choose **Host an event → Create event**. No approval is required. Hosts manage only their own events. Enter times in UTC and choose the display timezone. A price of 0 is free. A price of 100 paise represents ₹1 in Test Mode.
 
 ## How booking integrity works
 
@@ -60,12 +60,12 @@ This branch is a deployment snapshot. It excludes local databases, test fixtures
 1. Review [render.yaml](render.yaml) and [the startup script](scripts/render-start.sh). Use a dedicated MySQL 8.4 database with InnoDB, TLS and persistent storage.
 2. Set the HTTPS frontend URL as `APP_URL`. Supply a fresh, stable `APP_KEY`, database credentials and the trusted CA path through Render. Keep debug mode off and secure cookies enabled.
 3. Keep `LEDGER_MAINTENANCE=true` until configuration is complete. Once disabled, startup runs the migrations. Verify that `/ready` returns HTTP 200 and that `/api/session` works through Vercel.
-4. Use a trusted server console to grant the first administrator role to a verified registered account. Approve subsequent organizers in **Admin → Organizer requests**.
+4. Use a trusted server console to grant the first administrator role to a verified registered account.
 
 Keep API secrets on the server. For test checkout, configure a Razorpay test key pair and a separate webhook secret. Point the provider at the Render endpoint `/hooks/razorpay`. Verify capture, cancellation, refund and signed deliveries before opening paid events.
 
 ## Verification
 
-The isolated local suite passed 13 tests with 109 assertions. The browser workflow covered organizer approval, event publication, booking, waiting-list promotion, ticket check-in and cancellation.
+The isolated local suite passed 13 tests with 103 assertions. The browser workflow covered self-service event publication, booking, waiting-list promotion, ticket check-in and cancellation.
 
-In a local 100-client contention run with 20 places remaining, 20 requests received holds and 80 joined the waiting list. The run recorded no overselling or duplicate active bookings. These results describe the local MySQL stack. The hosted API passed registration, organizer approval, draft privacy, duplicate reservation and waiting-list promotion checks.
+In a local 100-client contention run with 20 places remaining, 20 requests received holds and 80 joined the waiting list. The run recorded no overselling or duplicate active bookings. These results describe the local MySQL stack. The hosted API passed registration, draft privacy, duplicate reservation and waiting-list promotion checks.

@@ -50,19 +50,6 @@ Route::prefix('api')->group(function () {
         return (array) Events::listing()->where('event_id', $event->id)->first();
     });
     Route::middleware(['auth', Active::class, 'throttle:120,1,api'])->group(function () {
-        Route::post('organizer-request', function (Request $request) {
-            return DB::transaction(function () use ($request) {
-                $user = User::lockForUpdate()->findOrFail($request->user()->id);
-                abort_unless($user->role === 'attendee' && ! $user->suspended, 403);
-                if (! $user->organizer_requested_at) {
-                    $user->organizer_requested_at = now();
-                    $user->save();
-                    Journal::record('organizer.requested', $user->id);
-                }
-
-                return response()->noContent();
-            });
-        });
         Route::get('manage', function () {
             Gate::authorize('create', Event::class);
 
@@ -72,14 +59,11 @@ Route::prefix('api')->group(function () {
         Route::put('events/{event}', fn (EventRequest $r, Event $event, Events $events) => $events->save($r->validated(), auth()->id(), $event));
         Route::patch('users/{user}', function (Request $r, User $user) {
             abort_unless(auth()->user()->role === 'admin' && $user->role !== 'admin', 403);
-            $fields = $r->validate(['role' => 'sometimes|in:organizer,attendee', 'suspended' => 'sometimes|boolean']);
+            $fields = $r->validate(['suspended' => 'required|boolean']);
 
             return DB::transaction(function () use ($user, $fields) {
                 $user = User::lockForUpdate()->findOrFail($user->id);
                 abort_if($user->role === 'admin', 403);
-                if (isset($fields['role'])) {
-                    $user->organizer_requested_at = null;
-                }
                 $user->forceFill($fields)->save();
                 Journal::record('access.changed', $user->id, $fields);
 

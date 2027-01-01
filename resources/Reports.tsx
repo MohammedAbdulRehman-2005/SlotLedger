@@ -130,9 +130,6 @@ export function Report({ data, run }: { data: ReportData; run: Run }) {
   );
 }
 export function Admin({ data, run }: { data: AdminData; run: Run }) {
-  const requests = data.users.filter(
-    (u) => u.role === "attendee" && u.organizer_requested_at && !u.suspended,
-  );
   return (
     <div className="stack">
       <h1>Administration</h1>
@@ -140,32 +137,6 @@ export function Admin({ data, run }: { data: AdminData; run: Run }) {
         {data.events} events · {data.confirmed} confirmed · {data.failed_jobs}{" "}
         failed jobs
       </p>
-      <section className="panel stack">
-        <h2>Organizer requests ({requests.length})</h2>
-        {!requests.length && <p>No pending requests.</p>}
-        {requests.map((u) => (
-          <div key={u.id} className="flex flex-wrap items-center gap-3">
-            <span className="mr-auto">
-              {u.name} · {u.email}
-            </span>
-            <button
-              onClick={() =>
-                run(() => api("users/" + u.id, { role: "organizer" }, "PATCH"))
-              }
-            >
-              Approve
-            </button>
-            <button
-              className="secondary"
-              onClick={() =>
-                run(() => api("users/" + u.id, { role: "attendee" }, "PATCH"))
-              }
-            >
-              Decline
-            </button>
-          </div>
-        ))}
-      </section>
       <section className="panel table">
         <table>
           <thead>
@@ -187,18 +158,7 @@ export function Admin({ data, run }: { data: AdminData; run: Run }) {
                     {u.email}
                   </td>
                   <td>
-                    {u.role === "admin" ? (
-                      "admin"
-                    ) : (
-                      <select
-                        aria-label={"Role for " + u.email}
-                        value={u.role}
-                        onChange={(t) => update({ role: t.target.value })}
-                      >
-                        <option>organizer</option>
-                        <option>attendee</option>
-                      </select>
-                    )}
+                    {u.role === "admin" ? "Administrator" : "Member"}
                   </td>
                   <td>
                     {u.role !== "admin" && (

@@ -52,7 +52,7 @@ function App() {
       const offset = session.now * 1000 - Date.now();
       if (
         ["studio", "new", "edit", "report"].includes(page) &&
-        session.user?.role !== "organizer"
+        (!session.user || session.user.suspended)
       ) {
         const account = session.user;
         return (
@@ -71,52 +71,8 @@ function App() {
                   Create an account
                 </a>
               </>
-            ) : account.suspended ? (
-              <p>Access is suspended. Contact your administrator.</p>
-            ) : account.role === "admin" ? (
-              <>
-                <p>
-                  Use a separate organizer account to host events. Approve its
-                  request in Administration.
-                </p>
-                <a className="button" href="#admin">
-                  Review accounts
-                </a>
-              </>
-            ) : account.organizer_requested_at ? (
-              <>
-                <strong role="status">Waiting for organizer approval</strong>
-                <p>
-                  Ask your administrator to approve {account.email} under Admin.
-                  Then check your access here.
-                </p>
-                <button onClick={refresh}>Check access</button>
-                {["localhost", "127.0.0.1"].includes(location.hostname) && (
-                  <details>
-                    <summary className="cursor-pointer">
-                      Running SlotLedger on your computer?
-                    </summary>
-                    <p className="my-3">
-                      In the project folder, run this command and confirm only
-                      if the email matches your account.
-                    </p>
-                    <code className="block rounded-lg bg-slate-100 p-3 select-all">
-                      docker compose exec app php artisan ledger:organizer{" "}
-                      {account.id}
-                    </code>
-                  </details>
-                )}
-              </>
             ) : (
-              <>
-                <p>
-                  Request organizer access for <b>{account.email}</b>. You can
-                  keep booking events while you wait for approval.
-                </p>
-                <button onClick={() => run(() => api("organizer-request", {}))}>
-                  Request organizer access
-                </button>
-              </>
+              <p>Access is suspended. Contact your administrator.</p>
             )}
           </section>
         );
@@ -217,7 +173,7 @@ function App() {
                 href="#studio"
                 aria-current={page === "studio" ? "page" : undefined}
               >
-                {user.role === "organizer" ? "Organizer" : "Host an event"}
+                Host an event
               </a>
               {user.role === "admin" && <a href="#admin">Admin</a>}
               <button
@@ -272,7 +228,7 @@ function Preview() {
         <section className="panel stack">
           <h2>Registration is currently offline</h2>
           <p>
-            Event listings, organizer access and bookings will be available when
+            Event listings, hosting and bookings will be available when
             the booking service is connected.
           </p>
           <div><button onClick={() => location.reload()}>Check again</button></div>

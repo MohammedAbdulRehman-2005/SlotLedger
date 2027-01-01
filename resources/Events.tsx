@@ -40,7 +40,7 @@ export function Editor({ event, run }: { event?: EventData; run: Run }) {
       <h1>{event ? "Edit event" : "New event"}</h1>
       <p>
         Leave Publish event unchecked to save a private draft. You can edit it
-        from Organizer.
+        from Host an event.
       </p>
       <label>
         Event name
